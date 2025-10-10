@@ -1,7 +1,7 @@
 # ✅ FINAL FIX - Data Collector Working!
 
-**Date:** October 10, 2025  
-**Time:** Final fix applied  
+**Date:** October 10, 2025
+**Time:** Final fix applied
 **Status:** 🎉 **FULLY WORKING**
 
 ---
@@ -49,7 +49,7 @@ test_data, _ = collect_sample(ser, duration=1.0)  # Too short
 while (time.time() - start_time) < duration:
     # Just call readline() - timeout=1 ensures proper waiting
     line = ser.readline().decode("utf-8", errors="ignore").strip()
-    
+
     if line:  # If we got any data
         if line.isdigit():
             value = int(line)
@@ -80,7 +80,7 @@ Verifying data stream...    Recording test... Done! (0 samples in 1.00s)
 ⚠ WARNING: Very few data points received!
 ```
 
-### After Fix  
+### After Fix
 ```
 Verifying data stream...    Recording test... Done! (334 samples in 2.01s)
 OK! (334 samples/sec)
