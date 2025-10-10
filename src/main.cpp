@@ -1,47 +1,31 @@
 #include <Arduino.h>
-#include <WiFi.h>
-#include <ArduinoOTA.h>
 
-// --- WiFi Credentials ---
-const char *ssid = "HHZ552";
-const char *password = "haohaozu";
+const int sensorPin = 34;  // GPIO 34 = ADC1_CH6
 
-// --- Sensor Pin ---
-const int sensorPin = 34; // This is the GPIO pin connected to the AD8232 OUTPUT
+void setup() {
+  // Initialize serial communication
+  Serial.begin(115200);
 
-void setup()
-{
-  Serial.begin(9600);
+  // Wait for serial to be ready
+  delay(1000);
 
-  // --- Connect to WiFi (for OTA) ---
-  WiFi.mode(WIFI_STA);
-  WiFi.begin(ssid, password);
-  while (WiFi.waitForConnectResult() != WL_CONNECTED)
-  {
-    Serial.println("Connection Failed! Rebooting...");
-    delay(5000);
-    ESP.restart();
-  }
+  // Configure ADC
+  analogReadResolution(12);  // 12-bit resolution (0-4095)
+  analogSetAttenuation(ADC_11db);  // Full range 0-3.3V
 
-  // --- Start the OTA server ---
-  ArduinoOTA.begin();
-
-  Serial.println("Ready to read EMG signal!");
-  Serial.print("IP address: ");
-  Serial.println(WiFi.localIP());
+  // Send startup message
+  Serial.println("ESP32 EMG Reader Starting...");
+  Serial.println("Sensor on GPIO 34");
+  delay(500);
 }
 
-void loop()
-{
-  // Read the raw analog value from the sensor
+void loop() {
+  // Read ADC value from sensor
   int sensorValue = analogRead(sensorPin);
 
-  // Print the value to the Serial Monitor so we can see it
+  // Print the value (data collector expects just the number)
   Serial.println(sensorValue);
 
-  // A small delay to keep the readings stable
-  delay(10);
-
-  // --- This is required to handle OTA requests ---
-  ArduinoOTA.handle();
+  // Small delay for ~90Hz sampling rate
+  delay(10);  // 10ms delay = ~100Hz actual rate
 }
