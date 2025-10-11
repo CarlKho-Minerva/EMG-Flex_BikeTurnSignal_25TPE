@@ -37,20 +37,55 @@ SERIAL_PORT = (
 )
 
 # Data collection parameters
-NUM_SAMPLES_PER_CLASS = 25  # Number of samples to collect for each gesture class
+NUM_SAMPLES_PER_CLASS = 40  # Number of samples to collect for each gesture class
 SAMPLING_RATE = 90  # Approximate Hz (ESP32 reading rate)
 
 # Trial durations (in seconds)
 MVC_DURATION = 5.0  # Maximum Voluntary Contraction test duration
 SIGNAL_DURATION = 4.5  # Duration for "Signal" gesture (wrist extension)
 REST_DURATION = 5.5  # Duration for "Rest" gesture (relaxed grip)
+NOISE_DURATION = 3.0  # Duration for "Noise" gesture (confounding movements)
 COUNTDOWN_DURATION = 3  # Countdown before each trial
 
 # Output directories
 OUTPUT_DIR = Path("emg_data")
 REST_DIR = OUTPUT_DIR / "label_0_rest"
 SIGNAL_DIR = OUTPUT_DIR / "label_1_signal"
+NOISE_DIR = OUTPUT_DIR / "label_2_noise"
 MVC_FILE = OUTPUT_DIR / "mvc_value.txt"
+
+# Color codes for terminal output (ANSI escape sequences)
+class Colors:
+    BLUE = '\033[94m'      # Rest
+    RED = '\033[91m'       # Signal
+    YELLOW = '\033[93m'    # Noise
+    GREEN = '\033[92m'     # Success/Info
+    BOLD = '\033[1m'
+    RESET = '\033[0m'
+
+# Cyclist-specific noise gestures for data collection
+# A comprehensive list of confounding movements a cyclist might make
+NOISE_GESTURES = [
+    # Obvious, large movements
+    "Shrug your shoulders firmly, then relax",
+    "Turn your head to the left as if checking traffic",
+    "Turn your head to the right as if checking traffic",
+    "Perform a loud, sharp cough",
+    "Tense your bicep muscle firmly (make a fist, curl arm)",
+    "Briefly lift your arm off the table",
+    
+    # Subtle, grip-related movements
+    "Grip the handlebar object VERY tightly for 2 seconds",
+    "Simulate shifting gears with small finger movements",
+    "Perform a 'false start' signal (begin to extend wrist, then stop halfway)",
+    "Slightly adjust your hand position on the grip",
+    
+    # Additional realistic movements
+    "Wiggle your fingers rapidly while maintaining grip",
+    "Rotate your wrist left and right (like turning a throttle)",
+    "Press down with your palm as if braking hard",
+    "Briefly clench your fist tightly then release",
+]
 
 
 # ============================================================================
@@ -101,6 +136,7 @@ def setup_directories():
     OUTPUT_DIR.mkdir(exist_ok=True)
     REST_DIR.mkdir(exist_ok=True)
     SIGNAL_DIR.mkdir(exist_ok=True)
+    NOISE_DIR.mkdir(exist_ok=True)
     print(f"✓ Output directories ready at: {OUTPUT_DIR.absolute()}")
 
 
@@ -267,25 +303,34 @@ def run_data_collection(ser: serial.Serial, mvc_value: int):
         mvc_value: The MVC reference value
     """
     print("\n" + "=" * 70)
-    print("PHASE 2: GESTURE DATA COLLECTION")
+    print("PHASE 2: GESTURE DATA COLLECTION (3-CLASS)")
     print("=" * 70)
-    print(f"\nYou will now record {NUM_SAMPLES_PER_CLASS * 2} samples:")
-    print(f"  • {NUM_SAMPLES_PER_CLASS} 'Rest' gestures (relaxed grip)")
-    print(f"  • {NUM_SAMPLES_PER_CLASS} 'Signal' gestures (wrist extension)")
+    print(f"\nYou will now record {NUM_SAMPLES_PER_CLASS * 3} samples:")
+    print(f"  • {Colors.BLUE}{NUM_SAMPLES_PER_CLASS} 'Rest' gestures (relaxed grip){Colors.RESET}")
+    print(f"  • {Colors.RED}{NUM_SAMPLES_PER_CLASS} 'Signal' gestures (wrist extension){Colors.RESET}")
+    print(f"  • {Colors.YELLOW}{NUM_SAMPLES_PER_CLASS} 'Noise' gestures (confounding movements){Colors.RESET}")
     print("\nSamples will be collected in RANDOM order to prevent anticipation bias.")
     print("\nGesture Instructions:")
     print(
-        "  'Rest': Maintain a relaxed, neutral grip (like holding a bicycle handlebar)"
+        f"  {Colors.BLUE}'Rest':{Colors.RESET} Maintain a relaxed, neutral grip (like holding a bicycle handlebar)"
     )
     print(
-        "  'Signal': Smoothly extend your wrist and fingers, hold briefly, then relax"
+        f"  {Colors.RED}'Signal':{Colors.RESET} Smoothly extend your wrist and fingers, hold briefly, then relax"
+    )
+    print(
+        f"  {Colors.YELLOW}'Noise':{Colors.RESET} Follow the specific instruction shown for each trial"
     )
 
     # Create randomized trial list
     trials = []
     for i in range(NUM_SAMPLES_PER_CLASS):
-        trials.append(("rest", i + 1))
-        trials.append(("signal", i + 1))
+        trials.append(("rest", i + 1, "Maintain a relaxed, neutral grip"))
+        trials.append(("signal", i + 1, "Perform controlled wrist extension"))
+    
+    # Add noise trials with specific, randomized gestures
+    noise_tasks = random.choices(NOISE_GESTURES, k=NUM_SAMPLES_PER_CLASS)
+    for i in range(NUM_SAMPLES_PER_CLASS):
+        trials.append(("noise", i + 1, noise_tasks[i]))
 
     random.shuffle(trials)
 
@@ -293,14 +338,15 @@ def run_data_collection(ser: serial.Serial, mvc_value: int):
 
     rest_count = 0
     signal_count = 0
+    noise_count = 0
 
-    for trial_num, (gesture_type, sample_num) in enumerate(trials, 1):
+    for trial_num, (gesture_type, sample_num, task_description) in enumerate(trials, 1):
         print(f"\n{'─' * 70}")
         print(f"Trial {trial_num}/{len(trials)}: ", end="")
 
         if gesture_type == "rest":
-            print(f"REST gesture (sample {sample_num}/{NUM_SAMPLES_PER_CLASS})")
-            print("    → Maintain a relaxed, neutral grip")
+            print(f"{Colors.BOLD}{Colors.BLUE}REST gesture (sample {sample_num}/{NUM_SAMPLES_PER_CLASS}){Colors.RESET}")
+            print(f"    → {task_description}")
             countdown(COUNTDOWN_DURATION)
 
             data, _ = collect_sample(ser, REST_DURATION, "Rest")
@@ -308,9 +354,9 @@ def run_data_collection(ser: serial.Serial, mvc_value: int):
                 save_sample(data, REST_DIR, sample_num)
                 rest_count += 1
 
-        else:  # signal
-            print(f"SIGNAL gesture (sample {sample_num}/{NUM_SAMPLES_PER_CLASS})")
-            print("    → Smoothly extend wrist and fingers, hold, then relax")
+        elif gesture_type == "signal":
+            print(f"{Colors.BOLD}{Colors.RED}SIGNAL gesture (sample {sample_num}/{NUM_SAMPLES_PER_CLASS}){Colors.RESET}")
+            print(f"    → {task_description} (1s up, 1.5s hold, 2s down)")
             countdown(COUNTDOWN_DURATION)
 
             data, _ = collect_sample(ser, SIGNAL_DURATION, "Signal")
@@ -318,17 +364,28 @@ def run_data_collection(ser: serial.Serial, mvc_value: int):
                 save_sample(data, SIGNAL_DIR, sample_num)
                 signal_count += 1
 
+        elif gesture_type == "noise":
+            print(f"{Colors.BOLD}{Colors.YELLOW}NOISE gesture (sample {sample_num}/{NUM_SAMPLES_PER_CLASS}){Colors.RESET}")
+            print(f"    → {Colors.YELLOW}{task_description}{Colors.RESET}")
+            countdown(COUNTDOWN_DURATION)
+
+            data, _ = collect_sample(ser, NOISE_DURATION, "Noise")
+            if data:
+                save_sample(data, NOISE_DIR, sample_num)
+                noise_count += 1
+
         # Brief rest between trials
         time.sleep(1)
 
     print("\n" + "=" * 70)
-    print("DATA COLLECTION COMPLETE!")
+    print(f"{Colors.GREEN}{Colors.BOLD}DATA COLLECTION COMPLETE!{Colors.RESET}")
     print("=" * 70)
     print(f"\n✓ Collected {rest_count} Rest samples → {REST_DIR}")
     print(f"✓ Collected {signal_count} Signal samples → {SIGNAL_DIR}")
+    print(f"✓ Collected {noise_count} Noise samples → {NOISE_DIR}")
     print(f"✓ MVC reference value: {mvc_value} → {MVC_FILE}")
-    print(f"\nTotal dataset size: {rest_count + signal_count} samples")
-    print(f"\nYour data is ready for analysis in the Jupyter Notebook!")
+    print(f"\nTotal dataset size: {rest_count + signal_count + noise_count} samples")
+    print(f"\nYour 3-class dataset is ready for analysis in the Jupyter Notebook!")
 
 
 # ============================================================================
@@ -344,8 +401,8 @@ def main():
     print("=" * 70)
     print("\nThis script will guide you through:")
     print("  1. MVC (Maximum Voluntary Contraction) calibration")
-    print("  2. Randomized collection of 50 gesture samples (25 Rest + 25 Signal)")
-    print("\nEstimated time: ~20-30 minutes")
+    print("  2. Randomized collection of 120 gesture samples (40 Rest + 40 Signal + 40 Noise)")
+    print("\nEstimated time: ~60-75 minutes")
 
     # Setup
     print("\n" + "─" * 70)
