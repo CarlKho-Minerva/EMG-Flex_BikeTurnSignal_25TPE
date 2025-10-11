@@ -25,6 +25,10 @@ import time
 import random
 from pathlib import Path
 from typing import List, Tuple
+from colorama import Fore, Style, init
+
+# Initialize colorama for cross-platform color support
+init(autoreset=True)
 
 # ============================================================================
 # CONFIGURATION
@@ -37,20 +41,36 @@ SERIAL_PORT = (
 )
 
 # Data collection parameters
-NUM_SAMPLES_PER_CLASS = 25  # Number of samples to collect for each gesture class
+NUM_SAMPLES_PER_CLASS = 40  # Number of samples to collect for each gesture class (increased for robustness)
 SAMPLING_RATE = 90  # Approximate Hz (ESP32 reading rate)
 
 # Trial durations (in seconds)
 MVC_DURATION = 5.0  # Maximum Voluntary Contraction test duration
 SIGNAL_DURATION = 4.5  # Duration for "Signal" gesture (wrist extension)
 REST_DURATION = 5.5  # Duration for "Rest" gesture (relaxed grip)
+NOISE_DURATION = 4.0  # Duration for "Noise" gesture (various non-signal movements)
 COUNTDOWN_DURATION = 3  # Countdown before each trial
 
 # Output directories
 OUTPUT_DIR = Path("emg_data")
 REST_DIR = OUTPUT_DIR / "label_0_rest"
 SIGNAL_DIR = OUTPUT_DIR / "label_1_signal"
+NOISE_DIR = OUTPUT_DIR / "label_2_noise"
 MVC_FILE = OUTPUT_DIR / "mvc_value.txt"
+
+# Noise gesture definitions - cyclist-specific movements that should NOT trigger signals
+NOISE_GESTURES = [
+    "Grip adjustment (squeeze handlebar then release)",
+    "Finger wiggle (keep wrist stable, wiggle fingers)",
+    "Thumb press (press thumb against grip)",
+    "Light grip squeeze (gentle pressure increase)",
+    "Pinky lift (lift pinky finger off handlebar)",
+    "Index finger extension (point forward, keep wrist neutral)",
+    "Fist clench (tighten all fingers, no wrist movement)",
+    "Relaxed wave (slight finger flutter, minimal wrist)",
+    "Handlebar tap (tap fingers on bar surface)",
+    "Wrist rotation (rotate wrist side to side, no extension)",
+]
 
 
 # ============================================================================
@@ -101,6 +121,7 @@ def setup_directories():
     OUTPUT_DIR.mkdir(exist_ok=True)
     REST_DIR.mkdir(exist_ok=True)
     SIGNAL_DIR.mkdir(exist_ok=True)
+    NOISE_DIR.mkdir(exist_ok=True)
     print(f"✓ Output directories ready at: {OUTPUT_DIR.absolute()}")
 
 
@@ -208,6 +229,30 @@ def countdown(seconds: int, message: str = "Starting in"):
     print("\r" + " " * 50 + "\r", end="", flush=True)  # Clear line
 
 
+def print_colored_gesture(gesture_type: str, sample_num: int, total: int, instruction: str):
+    """
+    Print gesture prompt with color coding for easy visual identification.
+    
+    Args:
+        gesture_type: Type of gesture ("rest", "signal", or "noise")
+        sample_num: Current sample number
+        total: Total samples for this class
+        instruction: Instruction text to display
+    """
+    if gesture_type == "rest":
+        color = Fore.BLUE
+        label = "REST"
+    elif gesture_type == "signal":
+        color = Fore.RED
+        label = "SIGNAL"
+    else:  # noise
+        color = Fore.YELLOW
+        label = "NOISE"
+    
+    print(f"{color}{label} gesture (sample {sample_num}/{total}){Style.RESET_ALL}")
+    print(f"    → {instruction}")
+
+
 # ============================================================================
 # MAIN EXPERIMENT PROTOCOLS
 # ============================================================================
@@ -260,32 +305,43 @@ def run_mvc_calibration(ser: serial.Serial) -> int:
 
 def run_data_collection(ser: serial.Serial, mvc_value: int):
     """
-    Run the main randomized data collection protocol.
+    Run the main randomized data collection protocol for three-class system.
 
     Args:
         ser: The serial connection
         mvc_value: The MVC reference value
     """
     print("\n" + "=" * 70)
-    print("PHASE 2: GESTURE DATA COLLECTION")
+    print("PHASE 2: GESTURE DATA COLLECTION (3-CLASS SYSTEM)")
     print("=" * 70)
-    print(f"\nYou will now record {NUM_SAMPLES_PER_CLASS * 2} samples:")
-    print(f"  • {NUM_SAMPLES_PER_CLASS} 'Rest' gestures (relaxed grip)")
-    print(f"  • {NUM_SAMPLES_PER_CLASS} 'Signal' gestures (wrist extension)")
+    print(f"\nYou will now record {NUM_SAMPLES_PER_CLASS * 3} samples:")
+    print(f"  • {Fore.BLUE}{NUM_SAMPLES_PER_CLASS} 'Rest' gestures{Style.RESET_ALL} (relaxed grip)")
+    print(f"  • {Fore.RED}{NUM_SAMPLES_PER_CLASS} 'Signal' gestures{Style.RESET_ALL} (wrist extension)")
+    print(f"  • {Fore.YELLOW}{NUM_SAMPLES_PER_CLASS} 'Noise' gestures{Style.RESET_ALL} (various non-signal movements)")
     print("\nSamples will be collected in RANDOM order to prevent anticipation bias.")
     print("\nGesture Instructions:")
     print(
-        "  'Rest': Maintain a relaxed, neutral grip (like holding a bicycle handlebar)"
+        f"  {Fore.BLUE}'Rest':{Style.RESET_ALL} Maintain a relaxed, neutral grip (like holding a bicycle handlebar)"
     )
     print(
-        "  'Signal': Smoothly extend your wrist and fingers, hold briefly, then relax"
+        f"  {Fore.RED}'Signal':{Style.RESET_ALL} Smoothly extend your wrist and fingers, hold briefly, then relax"
     )
+    print(
+        f"  {Fore.YELLOW}'Noise':{Style.RESET_ALL} Perform the prompted movement (e.g., grip adjustment, finger wiggle)"
+    )
+    print("\nNoise gestures help the model distinguish intentional signals from:")
+    print("  - Handlebar grip adjustments")
+    print("  - Natural hand/finger movements while riding")
+    print("  - Partial or incomplete signal attempts")
 
     # Create randomized trial list
     trials = []
     for i in range(NUM_SAMPLES_PER_CLASS):
-        trials.append(("rest", i + 1))
-        trials.append(("signal", i + 1))
+        trials.append(("rest", i + 1, None))
+        trials.append(("signal", i + 1, None))
+        # For noise trials, randomly select a noise gesture for each sample
+        noise_gesture = random.choice(NOISE_GESTURES)
+        trials.append(("noise", i + 1, noise_gesture))
 
     random.shuffle(trials)
 
@@ -293,14 +349,17 @@ def run_data_collection(ser: serial.Serial, mvc_value: int):
 
     rest_count = 0
     signal_count = 0
+    noise_count = 0
 
-    for trial_num, (gesture_type, sample_num) in enumerate(trials, 1):
+    for trial_num, trial_data in enumerate(trials, 1):
+        gesture_type, sample_num, noise_instruction = trial_data
+        
         print(f"\n{'─' * 70}")
         print(f"Trial {trial_num}/{len(trials)}: ", end="")
 
         if gesture_type == "rest":
-            print(f"REST gesture (sample {sample_num}/{NUM_SAMPLES_PER_CLASS})")
-            print("    → Maintain a relaxed, neutral grip")
+            print_colored_gesture("rest", sample_num, NUM_SAMPLES_PER_CLASS, 
+                                "Maintain a relaxed, neutral grip")
             countdown(COUNTDOWN_DURATION)
 
             data, _ = collect_sample(ser, REST_DURATION, "Rest")
@@ -308,9 +367,9 @@ def run_data_collection(ser: serial.Serial, mvc_value: int):
                 save_sample(data, REST_DIR, sample_num)
                 rest_count += 1
 
-        else:  # signal
-            print(f"SIGNAL gesture (sample {sample_num}/{NUM_SAMPLES_PER_CLASS})")
-            print("    → Smoothly extend wrist and fingers, hold, then relax")
+        elif gesture_type == "signal":
+            print_colored_gesture("signal", sample_num, NUM_SAMPLES_PER_CLASS,
+                                "Smoothly extend wrist and fingers, hold, then relax")
             countdown(COUNTDOWN_DURATION)
 
             data, _ = collect_sample(ser, SIGNAL_DURATION, "Signal")
@@ -318,17 +377,28 @@ def run_data_collection(ser: serial.Serial, mvc_value: int):
                 save_sample(data, SIGNAL_DIR, sample_num)
                 signal_count += 1
 
+        else:  # noise
+            print_colored_gesture("noise", sample_num, NUM_SAMPLES_PER_CLASS,
+                                noise_instruction)
+            countdown(COUNTDOWN_DURATION)
+
+            data, _ = collect_sample(ser, NOISE_DURATION, "Noise")
+            if data:
+                save_sample(data, NOISE_DIR, sample_num)
+                noise_count += 1
+
         # Brief rest between trials
         time.sleep(1)
 
     print("\n" + "=" * 70)
     print("DATA COLLECTION COMPLETE!")
     print("=" * 70)
-    print(f"\n✓ Collected {rest_count} Rest samples → {REST_DIR}")
-    print(f"✓ Collected {signal_count} Signal samples → {SIGNAL_DIR}")
+    print(f"\n✓ Collected {Fore.BLUE}{rest_count} Rest samples{Style.RESET_ALL} → {REST_DIR}")
+    print(f"✓ Collected {Fore.RED}{signal_count} Signal samples{Style.RESET_ALL} → {SIGNAL_DIR}")
+    print(f"✓ Collected {Fore.YELLOW}{noise_count} Noise samples{Style.RESET_ALL} → {NOISE_DIR}")
     print(f"✓ MVC reference value: {mvc_value} → {MVC_FILE}")
-    print(f"\nTotal dataset size: {rest_count + signal_count} samples")
-    print(f"\nYour data is ready for analysis in the Jupyter Notebook!")
+    print(f"\nTotal dataset size: {rest_count + signal_count + noise_count} samples")
+    print(f"\nYour data is ready for multi-class model training in the Jupyter Notebook!")
 
 
 # ============================================================================
@@ -340,12 +410,13 @@ def main():
     """Main execution function."""
     print("\n" + "=" * 70)
     print("EMG DATA COLLECTION LAB ASSISTANT")
-    print("sEMG Gesture Classification for Bicycle Turn Signals")
+    print("sEMG Gesture Classification for Bicycle Turn Signals (3-CLASS)")
     print("=" * 70)
     print("\nThis script will guide you through:")
     print("  1. MVC (Maximum Voluntary Contraction) calibration")
-    print("  2. Randomized collection of 50 gesture samples (25 Rest + 25 Signal)")
-    print("\nEstimated time: ~20-30 minutes")
+    print(f"  2. Randomized collection of {NUM_SAMPLES_PER_CLASS * 3} gesture samples")
+    print(f"     ({NUM_SAMPLES_PER_CLASS} Rest + {NUM_SAMPLES_PER_CLASS} Signal + {NUM_SAMPLES_PER_CLASS} Noise)")
+    print("\nEstimated time: ~45-60 minutes")
 
     # Setup
     print("\n" + "─" * 70)
