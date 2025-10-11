@@ -31,13 +31,13 @@ Trial 1/120: SIGNAL gesture (sample 1/40)
     → Smoothly extend wrist and fingers, hold, then relax
 Starting in: 3s... 2s... 1s...
     Recording Signal... Done! (405 samples in 4.50s)
-    ✓ Saved to: sample_001.txt
+    ✓ Saved to: label_1_signal/sample_001.txt
 
 Trial 2/120: NOISE gesture (sample 1/40)
     → Grip adjustment (squeeze handlebar then release)
 Starting in: 3s... 2s... 1s...
     Recording Noise... Done! (360 samples in 4.00s)
-    ✓ Saved to: sample_001.txt
+    ✓ Saved to: label_2_noise/sample_001.txt
 ```
 
 ## The Three Classes
