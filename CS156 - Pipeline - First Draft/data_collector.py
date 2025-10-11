@@ -41,7 +41,8 @@ SERIAL_PORT = (
 )
 
 # Data collection parameters
-NUM_SAMPLES_PER_CLASS = 40  # Number of samples to collect for each gesture class (increased for robustness)
+NUM_SAMPLES_PER_CLASS = 40  # Number of samples to collect for each gesture class (increased from 25 to 40 for robustness)
+NUM_CLASSES = 3  # Number of gesture classes (Rest, Signal, Noise)
 SAMPLING_RATE = 90  # Approximate Hz (ESP32 reading rate)
 
 # Trial durations (in seconds)
@@ -312,9 +313,9 @@ def run_data_collection(ser: serial.Serial, mvc_value: int):
         mvc_value: The MVC reference value
     """
     print("\n" + "=" * 70)
-    print("PHASE 2: GESTURE DATA COLLECTION (3-CLASS SYSTEM)")
+    print(f"PHASE 2: GESTURE DATA COLLECTION ({NUM_CLASSES}-CLASS SYSTEM)")
     print("=" * 70)
-    print(f"\nYou will now record {NUM_SAMPLES_PER_CLASS * 3} samples:")
+    print(f"\nYou will now record {NUM_SAMPLES_PER_CLASS * NUM_CLASSES} samples:")
     print(f"  • {Fore.BLUE}{NUM_SAMPLES_PER_CLASS} 'Rest' gestures{Style.RESET_ALL} (relaxed grip)")
     print(f"  • {Fore.RED}{NUM_SAMPLES_PER_CLASS} 'Signal' gestures{Style.RESET_ALL} (wrist extension)")
     print(f"  • {Fore.YELLOW}{NUM_SAMPLES_PER_CLASS} 'Noise' gestures{Style.RESET_ALL} (various non-signal movements)")
@@ -410,11 +411,11 @@ def main():
     """Main execution function."""
     print("\n" + "=" * 70)
     print("EMG DATA COLLECTION LAB ASSISTANT")
-    print("sEMG Gesture Classification for Bicycle Turn Signals (3-CLASS)")
+    print(f"sEMG Gesture Classification for Bicycle Turn Signals ({NUM_CLASSES}-CLASS)")
     print("=" * 70)
     print("\nThis script will guide you through:")
     print("  1. MVC (Maximum Voluntary Contraction) calibration")
-    print(f"  2. Randomized collection of {NUM_SAMPLES_PER_CLASS * 3} gesture samples")
+    print(f"  2. Randomized collection of {NUM_SAMPLES_PER_CLASS * NUM_CLASSES} gesture samples")
     print(f"     ({NUM_SAMPLES_PER_CLASS} Rest + {NUM_SAMPLES_PER_CLASS} Signal + {NUM_SAMPLES_PER_CLASS} Noise)")
     print("\nEstimated time: ~45-60 minutes")
 
