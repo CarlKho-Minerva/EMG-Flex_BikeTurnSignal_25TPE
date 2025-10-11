@@ -1,0 +1,88 @@
+╔══════════════════════════════════════════════════════════════════════╗
+║                  DATA COLLECTION SYSTEM UPGRADE                      ║
+║                      BEFORE vs AFTER COMPARISON                      ║
+╚══════════════════════════════════════════════════════════════════════╝
+
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃         BEFORE (v1)       ┃             AFTER (v2)               ┃
+┣━━━━━━━━━━━━━━━━━━━━━━━━━━━╋━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┫
+┃                           ┃                                      ┃
+┃  Classification Type:     ┃  Classification Type:                ┃
+┃  ┌───────────────────┐   ┃  ┌──────────────────────────────┐   ┃
+┃  │ Binary (2-class)  │   ┃  │ Multi-class (3-class)        │   ┃
+┃  └───────────────────┘   ┃  └──────────────────────────────┘   ┃
+┃                           ┃                                      ┃
+┃  Classes:                 ┃  Classes:                            ┃
+┃  • Rest       (25 ×)     ┃  • 🔵 Rest    (40 ×)                ┃
+┃  • Signal     (25 ×)     ┃  • 🔴 Signal  (40 ×)                ┃
+┃                           ┃  • 🟡 Noise   (40 ×)                ┃
+┃                           ┃                                      ┃
+┃  Total Samples: 50        ┃  Total Samples: 120                  ┃
+┃  ════════════════          ┃  ═══════════════════                 ┃
+┃                           ┃                                      ┃
+┃  Duration:                ┃  Duration:                           ┃
+┃  ⏱  20-30 minutes         ┃  ⏱  45-60 minutes                   ┃
+┃                           ┃                                      ┃
+┃  Visual Feedback:         ┃  Visual Feedback:                    ┃
+┃  Plain text only          ┃  ✨ Color-coded prompts             ┃
+┃                           ┃     - Blue for Rest                  ┃
+┃                           ┃     - Red for Signal                 ┃
+┃                           ┃     - Yellow for Noise               ┃
+┃                           ┃                                      ┃
+┃  Noise Handling:          ┃  Noise Handling:                     ┃
+┃  ❌ None                  ┃  ✅ 10 diverse gestures:             ┃
+┃  (Binary classifier only) ┃     1. Grip adjustment               ┃
+┃                           ┃     2. Finger wiggle                 ┃
+┃                           ┃     3. Thumb press                   ┃
+┃                           ┃     4. Light grip squeeze            ┃
+┃                           ┃     5. Pinky lift                    ┃
+┃                           ┃     6. Index finger extension        ┃
+┃                           ┃     7. Fist clench                   ┃
+┃                           ┃     8. Relaxed wave                  ┃
+┃                           ┃     9. Handlebar tap                 ┃
+┃                           ┃     10. Wrist rotation               ┃
+┃                           ┃                                      ┃
+┃  Output Structure:        ┃  Output Structure:                   ┃
+┃  emg_data/                ┃  emg_data/                           ┃
+┃  ├── mvc_value.txt        ┃  ├── mvc_value.txt                   ┃
+┃  ├── label_0_rest/        ┃  ├── label_0_rest/                   ┃
+┃  └── label_1_signal/      ┃  ├── label_1_signal/                 ┃
+┃                           ┃  └── label_2_noise/    ← NEW!        ┃
+┃                           ┃                                      ┃
+┃  Model Capabilities:      ┃  Model Capabilities:                 ┃
+┃  • Rest vs Signal         ┃  • Rest vs Signal vs Noise           ┃
+┃  • Limited robustness     ┃  • Robust noise rejection            ┃
+┃  • False positives likely ┃  • Better real-world performance     ┃
+┃                           ┃  • Handles accidental movements      ┃
+┃                           ┃                                      ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+
+╔══════════════════════════════════════════════════════════════════════╗
+║                        KEY IMPROVEMENTS                              ║
+╚══════════════════════════════════════════════════════════════════════╝
+
+✓ Increased samples per class: 25 → 40 (+60%)
+✓ Added third "Noise" class for better classification
+✓ Color-coded prompts (Blue/Red/Yellow) for visual clarity
+✓ 10 cyclist-specific noise gestures defined
+✓ Enhanced robustness for real-world cycling scenarios
+✓ Better distinction between intentional signals and natural movements
+
+╔══════════════════════════════════════════════════════════════════════╗
+║                       WHY THIS MATTERS                               ║
+╚══════════════════════════════════════════════════════════════════════╝
+
+When cycling in traffic, you need to distinguish:
+  ✓ Intentional turn signals (Signal class)
+  ✓ Natural hand movements (Noise class)
+  ✓ Relaxed riding state (Rest class)
+
+The upgraded 3-class system enables the model to:
+  • Reject false positives from grip adjustments
+  • Ignore finger fidgeting while riding
+  • Only activate on deliberate wrist extension signals
+  • Provide safer, more reliable turn signal detection
+
+╔══════════════════════════════════════════════════════════════════════╗
+║                     READY FOR PRODUCTION USE                         ║
+╚══════════════════════════════════════════════════════════════════════╝
