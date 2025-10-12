@@ -30,21 +30,34 @@
 
 **New Files:**
 
-1. **`DEBUGGING_STORY.md`** (8.5 KB)
+1. **`archive_debugging_scripts/README.md`** (13 KB)
+   - Comprehensive documentation of all 9 failed debugging attempts
+   - Analysis of what went wrong with each approach
+   - Common mistakes across all attempts
+   - Educational value and lessons learned
+   - Comparison table of failed vs. successful approaches
+
+2. **`archive_debugging_scripts/DEBUGGING_STORY.md`** (5 KB, moved)
    - Complete narrative of the serial communication debugging process
    - Root cause analysis
    - Technical specifications
    - Before/after comparison
    - Lessons learned
 
-2. **`README.md`** (Updated, 7.2 KB)
+3. **`archive_debugging_scripts/FINAL_FIX.md`** (4 KB, moved)
+   - The final fix that made data_collector.py work
+   - Performance metrics
+   - Why it took so long to find
+
+4. **`README.md`** (Updated, 7.2 KB)
    - Comprehensive project overview
    - Quick start guide
    - Technical specifications
    - Troubleshooting guide
    - Success checklist
+   - Updated references to archived documentation
 
-3. **`PROJECT_SUMMARY.md`** (This file)
+5. **`PROJECT_SUMMARY.md`** (This file, updated)
    - What was done
    - What's ready to use
    - Next steps
@@ -118,8 +131,7 @@ time.sleep(3)
 ```
 ESP32-Test/
 ├── README.md                          ← Updated with full guide
-├── DEBUGGING_STORY.md                 ← NEW: Debug narrative
-├── PROJECT_SUMMARY.md                 ← NEW: This file
+├── PROJECT_SUMMARY.md                 ← This file
 │
 ├── adc_reader.py                      ← WORKING test tool
 ├── src/main.cpp                       ← ESP32 firmware
@@ -137,16 +149,19 @@ ESP32-Test/
 │       ├── label_0_rest/
 │       └── label_1_signal/
 │
-├── archive_debugging_scripts/         ← NEW: Archived debug files
-│   ├── test_serial_connection.py
-│   ├── read_esp32.py
-│   ├── read_esp32_v2.py
-│   ├── reset_and_read.py
-│   ├── read_emg.py
-│   ├── simple_reader.py
-│   ├── continuous_reader.py
-│   ├── quick_test.sh
-│   └── monitor.sh
+├── archive_debugging_scripts/         ← Complete debugging history
+│   ├── README.md                      ← NEW: Documents all failed attempts
+│   ├── DEBUGGING_STORY.md             ← How we fixed serial communication
+│   ├── FINAL_FIX.md                   ← The final fix that worked
+│   ├── test_serial_connection.py      ← Failed attempt #1
+│   ├── read_esp32.py                  ← Failed attempt #2
+│   ├── read_esp32_v2.py               ← Failed attempt #3
+│   ├── reset_and_read.py              ← Failed attempt #4
+│   ├── read_emg.py                    ← Partial success #5
+│   ├── simple_reader.py               ← Partial success #6
+│   ├── continuous_reader.py           ← Failed (fragmentation) #7
+│   ├── quick_test.sh                  ← Failed attempt #8
+│   └── monitor.sh                     ← Failed attempt #9
 │
 └── archive_code_carl/                 ← Old: Previous code experiments
     ├── 1blink.cpp
