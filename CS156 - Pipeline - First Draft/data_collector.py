@@ -25,6 +25,9 @@ import time
 import random
 from pathlib import Path
 from typing import List, Tuple
+from datetime import datetime
+import sys
+import select
 
 # ============================================================================
 # CONFIGURATION
@@ -53,6 +56,7 @@ REST_DIR = OUTPUT_DIR / "label_0_rest"
 SIGNAL_DIR = OUTPUT_DIR / "label_1_signal"
 NOISE_DIR = OUTPUT_DIR / "label_2_noise"
 MVC_FILE = OUTPUT_DIR / "mvc_value.txt"
+PAUSE_LOG_FILE = OUTPUT_DIR / "pause_log.txt"
 
 # Color codes for terminal output (ANSI escape sequences)
 class Colors:
@@ -244,6 +248,51 @@ def countdown(seconds: int, message: str = "Starting in"):
     print("\r" + " " * 50 + "\r", end="", flush=True)  # Clear line
 
 
+def log_pause(start_time: datetime, end_time: datetime, duration: float, trial_num: int):
+    """
+    Log a pause event to the pause log file.
+    
+    Args:
+        start_time: When the pause started
+        end_time: When the pause ended
+        duration: Duration of pause in seconds
+        trial_num: Current trial number when pause occurred
+    """
+    with open(PAUSE_LOG_FILE, "a") as f:
+        f.write(f"Trial {trial_num} | ")
+        f.write(f"Start: {start_time.strftime('%H:%M:%S')} | ")
+        f.write(f"End: {end_time.strftime('%H:%M:%S')} | ")
+        f.write(f"Duration: {duration:.1f}s\n")
+
+
+def check_for_pause(trial_num: int) -> bool:
+    """
+    Check if user wants to pause between trials.
+    Returns True if pause was taken, False otherwise.
+    
+    Args:
+        trial_num: Current trial number
+    """
+    print(f"\n{Colors.GREEN}[Press 'p' + ENTER to pause, or just ENTER to continue...]{Colors.RESET}", end="", flush=True)
+    
+    # Simple input check - user can type 'p' to pause
+    user_input = input().strip().lower()
+    
+    if user_input == 'p':
+        pause_start = datetime.now()
+        print(f"\n{Colors.YELLOW}⏸  PAUSED at {pause_start.strftime('%H:%M:%S')}{Colors.RESET}")
+        print(f"{Colors.YELLOW}   Take a break! Press ENTER when ready to resume...{Colors.RESET}")
+        input()
+        pause_end = datetime.now()
+        duration = (pause_end - pause_start).total_seconds()
+        
+        print(f"{Colors.GREEN}▶  RESUMED at {pause_end.strftime('%H:%M:%S')} (paused for {duration:.1f}s){Colors.RESET}")
+        log_pause(pause_start, pause_end, duration, trial_num)
+        return True
+    
+    return False
+
+
 # ============================================================================
 # MAIN EXPERIMENT PROTOCOLS
 # ============================================================================
@@ -334,6 +383,12 @@ def run_data_collection(ser: serial.Serial, mvc_value: int):
 
     random.shuffle(trials)
 
+    # Initialize pause log file
+    with open(PAUSE_LOG_FILE, "w") as f:
+        f.write(f"Pause Log - Session started at {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
+        f.write("=" * 70 + "\n")
+    
+    print(f"\n{Colors.GREEN}TIP: You can pause between any trial by pressing 'p' + ENTER{Colors.RESET}")
     input("\nPress [ENTER] to begin data collection...")
 
     rest_count = 0
@@ -341,6 +396,10 @@ def run_data_collection(ser: serial.Serial, mvc_value: int):
     noise_count = 0
 
     for trial_num, (gesture_type, sample_num, task_description) in enumerate(trials, 1):
+        # Check for pause before each trial (except the first one)
+        if trial_num > 1:
+            check_for_pause(trial_num)
+        
         print(f"\n{'─' * 70}")
         print(f"Trial {trial_num}/{len(trials)}: ", end="")
 
@@ -384,6 +443,7 @@ def run_data_collection(ser: serial.Serial, mvc_value: int):
     print(f"✓ Collected {signal_count} Signal samples → {SIGNAL_DIR}")
     print(f"✓ Collected {noise_count} Noise samples → {NOISE_DIR}")
     print(f"✓ MVC reference value: {mvc_value} → {MVC_FILE}")
+    print(f"✓ Pause log saved → {PAUSE_LOG_FILE}")
     print(f"\nTotal dataset size: {rest_count + signal_count + noise_count} samples")
     print(f"\nYour 3-class dataset is ready for analysis in the Jupyter Notebook!")
 
