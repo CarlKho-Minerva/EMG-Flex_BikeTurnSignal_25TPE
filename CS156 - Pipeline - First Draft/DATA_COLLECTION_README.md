@@ -1,8 +1,15 @@
-# EMG Data Collection Guide
+# EMG Data Collection Guide (v2.0 - 3-Class System)
 
 ## Quick Start
 
-This guide will help you capture your EMG training data for gesture classification.
+This guide will help you capture your EMG training data for **3-class gesture classification** (Rest, Signal, Noise).
+
+**New in v2.0:**
+- 🆕 Third "Noise" class for robust false-positive rejection
+- 🆕 40 samples per class (120 total)
+- 🆕 Color-coded prompts (Blue/Red/Yellow)
+- 🆕 Pause mechanism between trials
+- 🆕 Comprehensive pause logging
 
 ### Prerequisites
 
