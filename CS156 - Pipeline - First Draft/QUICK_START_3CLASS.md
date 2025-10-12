@@ -53,6 +53,7 @@ python3 data_collector.py
 - **Random order** to prevent anticipation
 - **3-second countdown** before each trial
 - **Specific instructions** for every noise gesture
+- **Pause anytime** - Press 'p' + ENTER between trials to take a break!
 
 ### Sample Session Flow
 
@@ -62,15 +63,24 @@ Trial 1/120: REST gesture (sample 1/40)
     Starting in: 3s... 2s... 1s...
     Recording Rest... Done! (495 samples in 5.51s)
 
+[Press 'p' + ENTER to pause, or just ENTER to continue...]
+
 Trial 2/120: SIGNAL gesture (sample 1/40)
     → Perform controlled wrist extension (1s up, 1.5s hold, 2s down)
     Starting in: 3s... 2s... 1s...
     Recording Signal... Done! (405 samples in 4.50s)
 
+[Press 'p' + ENTER to pause, or just ENTER to continue...]
+
 Trial 3/120: NOISE gesture (sample 1/40)
     → Tense your bicep muscle firmly (make a fist, curl arm)
     Starting in: 3s... 2s... 1s...
     Recording Noise... Done! (270 samples in 3.00s)
+
+# If you press 'p':
+⏸  PAUSED at 14:35:22
+   Take a break! Press ENTER when ready to resume...
+▶  RESUMED at 14:38:45 (paused for 203.0s)
 ```
 
 ## The 14 Noise Gestures
@@ -96,6 +106,15 @@ The script will randomly select from these cyclist-specific movements:
 14. Briefly clench your fist tightly then release
 
 ## Tips for Best Results
+
+### Using the Pause Feature ⭐ NEW
+- **When to pause:** Anytime you feel tired, distracted, or need to adjust electrodes
+- **How to pause:** Type 'p' then press ENTER when prompted between trials
+- **Recommendations:**
+  - Take a 2-3 minute break every 30-40 trials
+  - Stretch your arm and shoulder
+  - Stay hydrated
+- **Pause log:** All breaks are automatically logged to `pause_log.txt`
 
 ### For REST Gestures
 - Keep your hand relaxed on a cylindrical object (simulating handlebar)
@@ -131,7 +150,8 @@ emg_data/
 │   ├── sample_001.txt
 │   ├── sample_002.txt
 │   └── ... (40 files)
-└── mvc_value.txt
+├── mvc_value.txt
+└── pause_log.txt       ← NEW: Log of all breaks taken
 ```
 
 ## Next Steps
