@@ -23,8 +23,10 @@ ESP32-Test/
 │       └── label_1_signal/
 ├── adc_reader.py                   # Working ADC test/validation script
 ├── platformio.ini                  # ESP32 build configuration
-├── DEBUGGING_STORY.md              # How we fixed serial communication
-└── archive_debugging_scripts/      # Scripts from debugging process
+└── archive_debugging_scripts/      # Complete debugging history & failed attempts
+    ├── README.md                   # Documentation of all failed debugging attempts
+    ├── DEBUGGING_STORY.md          # How we fixed serial communication
+    └── FINAL_FIX.md                # The final fix that made it work
 ```
 
 ---
@@ -136,7 +138,7 @@ ser.dtr = False     # Explicitly prevent reset
 ser.rts = False
 ```
 
-See `DEBUGGING_STORY.md` for details on why these settings matter.
+See `archive_debugging_scripts/DEBUGGING_STORY.md` for details on why these settings matter.
 
 ---
 
@@ -188,7 +190,7 @@ This was fixed! Make sure you're using the updated `data_collector.py` with:
 - `dsrdtr=False`
 - `rtscts=False`
 
-See `DEBUGGING_STORY.md` for the complete fix.
+See `archive_debugging_scripts/` for the complete debugging history and fix.
 
 ### "Serial port in use"
 
@@ -206,7 +208,9 @@ kill <PID>
 
 ## 📚 Documentation
 
-- **`DEBUGGING_STORY.md`** - Complete narrative of serial communication debugging
+- **`archive_debugging_scripts/README.md`** - Complete archive of 9 failed debugging attempts with analysis
+- **`archive_debugging_scripts/DEBUGGING_STORY.md`** - Narrative of serial communication debugging
+- **`archive_debugging_scripts/FINAL_FIX.md`** - The final fix that made data_collector.py work
 - **`CS156 - Pipeline - First Draft/`** - Full documentation for data collection and ML pipeline
 - **`CS156_Assignment_Kho_FINAL.ipynb`** - Complete ML pipeline with all 10 required sections
 
@@ -252,4 +256,4 @@ This system uses surface electromyography (sEMG) to detect muscle activation pat
 
 **Questions?** See the documentation in `CS156 - Pipeline - First Draft/` folder.
 
-**Issues?** Check `DEBUGGING_STORY.md` for common problems and solutions.
+**Issues?** Check `archive_debugging_scripts/` for complete debugging history and solutions.

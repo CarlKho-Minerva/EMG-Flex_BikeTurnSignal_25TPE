@@ -1,8 +1,8 @@
-# CS156 Assignment - Ready to Use
+# CS156 Assignment - v2.0 (3-Class System)
 
 ## 📓 Main File
 
-**`CS156_Assignment_Kho_FINAL.ipynb`** - Complete Jupyter Notebook for CS156 Pipeline Assignment
+**`CS156_Assignment_Kho_FINAL.ipynb`** - Complete Jupyter Notebook for CS156 Pipeline Assignment (Updated for 3-Class Classification)
 
 ### Quick Start
 
@@ -17,24 +17,31 @@ jupyter notebook CS156_Assignment_Kho_FINAL.ipynb
 # 4. Export as PDF (File > Download as > PDF)
 ```
 
+## 🆕 Version 2.0 Features
+
+- **3-Class Classification:** Rest, Signal, and Noise gestures
+- **120 Samples:** 40 per class for better generalization
+- **3x3 Confusion Matrix:** Comprehensive evaluation
+- **Next Steps Section:** Deployment guidance included
+
 ## 📋 Notebook Structure
 
 ### All 10 Required Sections ✅
 
 1. **Data Explanation** - Personal sEMG signal archive with hardware details
-2. **Data Loading** - Python code to load 50 EMG samples from files
+2. **Data Loading** - Python code to load 120 EMG samples from 3 directories
 3. **Preprocessing & Feature Engineering** - Normalization + 5 time-domain features with LaTeX
 4. **Analysis Plan & Data Splits** - Stratified 80/20 train/test split
 5. **Model Selection** - SVM with RBF kernel + mathematical foundations
 6. **Training & Hyperparameter Tuning** - Grid search with 5-fold CV
-7. **Predictions & Performance** - Test set evaluation with metrics
-8. **Results Visualization** - Confusion matrix + feature space plots
+7. **Predictions & Performance** - Test set evaluation with metrics for 3 classes
+8. **Results Visualization** - 3x3 confusion matrix + feature space plots
 9. **Executive Summary** - Pipeline diagram + key results
 10. **References** - Complete academic & technical citations
 
-### 27 Cells Total
+### 28 Cells Total
 
-- **14 Markdown cells** with LaTeX equations and explanations
+- **15 Markdown cells** with LaTeX equations and explanations (including Next Steps)
 - **13 Code cells** with executable Python code
 
 ## 🎯 Watson's Grading Criteria
@@ -56,22 +63,27 @@ All formulas properly typeset with LaTeX:
 - **ZC**: Mean-centered zero crossings
 - **SVM optimization** and RBF kernel equations
 
-## 📁 Data Folder Structure Required
+## 📁 Data Folder Structure Required (v2.0)
 
 ```
 emg_data/
 ├── label_0_rest/
-│   ├── snippet_001.txt
-│   ├── snippet_002.txt
-│   └── ... (25 files total)
+│   ├── sample_001.txt
+│   ├── sample_002.txt
+│   └── ... (40 files total)
 ├── label_1_signal/
-│   ├── snippet_001.txt
-│   ├── snippet_002.txt
-│   └── ... (25 files total)
-└── mvc_value.txt
+│   ├── sample_001.txt
+│   ├── sample_002.txt
+│   └── ... (40 files total)
+├── label_2_noise/        ← NEW in v2.0
+│   ├── sample_001.txt
+│   ├── sample_002.txt
+│   └── ... (40 files total)
+├── mvc_value.txt
+└── pause_log.txt          ← NEW in v2.0
 ```
 
-Each `.txt` file contains one ADC value per line (450 lines per file).
+Each `.txt` file contains one ADC value per line (~270-495 lines per file depending on gesture duration).
 
 ## 🔬 References Included
 
@@ -90,15 +102,18 @@ Each `.txt` file contains one ADC value per line (450 lines per file).
 - Watson office hours transcript
 - CS156 assignment requirements
 
-## 🚀 Tonight's Workflow
+## 🚀 Updated Workflow (v2.0)
 
 1. ✅ Open notebook in Jupyter
 2. ✅ Ensure `emg_data/` folder is ready
-3. 🔄 Collect 50 EMG samples (25 Rest + 25 Signal)
+3. 🔄 Collect 120 EMG samples (40 Rest + 40 Signal + 40 Noise) - ~60 minutes
+   - Use pause feature ('p' + ENTER) to take breaks
+   - Follow color-coded prompts
 4. 🔄 Run all notebook cells
-5. 🔄 Verify 90% accuracy target
-6. 🔄 Export as PDF
-7. 🔄 Submit before October 19, 2025
+5. 🔄 Verify model performance (expect 85-95% accuracy with 3 classes)
+6. 🔄 Review 3x3 confusion matrix
+7. 🔄 Export as PDF
+8. 🔄 Submit assignment
 
 ## 📝 Notes
 
