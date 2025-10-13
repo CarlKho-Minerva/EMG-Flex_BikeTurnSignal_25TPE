@@ -1,8 +1,9 @@
 #include <Arduino.h>
 
-const int sensorPin = 34;  // GPIO 34 = ADC1_CH6
+const int sensorPin = 34; // GPIO 34 = ADC1_CH6
 
-void setup() {
+void setup()
+{
   // Initialize serial communication
   Serial.begin(115200);
 
@@ -10,8 +11,8 @@ void setup() {
   delay(1000);
 
   // Configure ADC
-  analogReadResolution(12);  // 12-bit resolution (0-4095)
-  analogSetAttenuation(ADC_11db);  // Full range 0-3.3V
+  analogReadResolution(12);       // 12-bit resolution (0-4095)
+  analogSetAttenuation(ADC_11db); // Full range 0-3.3V
 
   // Send startup message
   Serial.println("ESP32 EMG Reader Starting...");
@@ -19,7 +20,8 @@ void setup() {
   delay(500);
 }
 
-void loop() {
+void loop()
+{
   // Read ADC value from sensor
   int sensorValue = analogRead(sensorPin);
 
@@ -27,5 +29,5 @@ void loop() {
   Serial.println(sensorValue);
 
   // Small delay for ~90Hz sampling rate
-  delay(10);  // 10ms delay = ~100Hz actual rate
+  delay(10); // 10ms delay = ~100Hz actual rate
 }
