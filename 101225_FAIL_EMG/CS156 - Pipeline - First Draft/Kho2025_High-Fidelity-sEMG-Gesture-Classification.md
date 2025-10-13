@@ -1,3 +1,5 @@
+https://aistudio.google.com/prompts/1h1yhxKWOmHM6aEbMBdHQI5nT3dpuXgZW
+
 # **Project Protocol: High-Fidelity sEMG Gesture Classification**
 
 **Document Purpose:** This document serves as a comprehensive Standard Operating Procedure (SOP) for the design, execution, and analysis of a machine learning pipeline for classifying a forearm muscle gesture using a single-channel surface electromyography (sEMG) sensor. It is intended to be followed meticulously to ensure scientific rigor and repeatability, while also serving as an educational guide for readers unfamiliar with the technologies involved.
